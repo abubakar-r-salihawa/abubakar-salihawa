@@ -2,35 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SALNERA — Marine Engineering • Data • AI</title>
-    <meta name="description" content="Abubakar Rabiu Salihawa — Marine Engineering Graduate, Data Analyst and AI Product Builder. Building intelligent systems for real-world problems." />
-    <meta name="keywords" content="Marine Engineering, Data Analysis, AI, Software Development, Nigeria, SALNERA, Abubakar Rabiu Salihawa" />
+    <title>SALNERA — Abubakar Rabiu Salihawa · Marine Engineering, Data &amp; AI</title>
+    <meta name="description" content="Abubakar Rabiu Salihawa — First-Class Marine Engineering graduate (9 months tanker sea service), Data Scientist, and AI Product Builder. Founder of SALNERA." />
+    <meta name="keywords" content="SALNERA, Abubakar Rabiu Salihawa, Marine Engineering, Engine Cadet, Data Science, Machine Learning, AI Product Builder, Full-Stack Developer, Nigeria" />
     <meta name="author" content="Abubakar Rabiu Salihawa" />
     <meta name="robots" content="index, follow" />
-    
+
     <!-- Open Graph -->
-    <meta property="og:title" content="SALNERA — Marine Engineering • Data • AI" />
-    <meta property="og:description" content="Building intelligent systems for real-world problems." />
+    <meta property="og:title" content="SALNERA — Marine Engineering, Data &amp; AI" />
+    <meta property="og:description" content="Building intelligent systems from vessel engine rooms and telemetry to machine learning and full-stack software." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://salnera.com" />
-    <meta property="og:image" content="https://salnera.com/og-image.jpg" />
-    
+    <meta property="og:url" content="https://salnera.vercel.app" />
+    <meta property="og:image" content="https://salnera.vercel.app/og-image.png" />
+
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SALNERA — Marine Engineering • Data • AI" />
-    <meta name="twitter:description" content="Building intelligent systems for real-world problems." />
-    
+    <meta name="twitter:title" content="SALNERA — Marine Engineering, Data &amp; AI" />
+    <meta name="twitter:description" content="Building intelligent systems from vessel engine rooms and telemetry to machine learning and full-stack software." />
+    <meta name="twitter:image" content="https://salnera.vercel.app/og-image.png" />
+
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
     <!-- Theme Color -->
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#F5F8FC" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('salnera-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-[#F5F8FC] text-slate-900 dark:bg-[#070B14] dark:text-slate-100 antialiased selection:bg-cyan-500/20 selection:text-cyan-900 dark:selection:text-cyan-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
