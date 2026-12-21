@@ -7,16 +7,18 @@ import {
   experiences,
   expertise,
   profile,
-  projects,
+  projects as defaultProjects,
   skills,
   stats,
 } from './data';
 import { Project, ThemeMode } from './types';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { Navbar } from './components/Navbar';
 import { SpatialHero } from './components/SpatialHero';
 import { CommandPalette } from './components/CommandPalette';
 import { ExpertiseAndStats } from './components/ExpertiseAndStats';
 import { ProjectsSection } from './components/ProjectsSection';
+import { ProjectManagerModal } from './components/ProjectManagerModal';
 import { ExperienceEducation } from './components/ExperienceEducation';
 import { CredentialVault } from './components/CredentialVault';
 import { InsightsSection } from './components/InsightsSection';
@@ -25,9 +27,14 @@ import { LegalFooter } from './components/LegalFooter';
 
 export function App() {
   const shouldReduceMotion = useReducedMotion();
+  const [projects, setProjects] = useLocalStorage<Project[]>(
+    'salnera-projects-v2',
+    defaultProjects
+  );
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('salnera-theme');
@@ -95,6 +102,15 @@ export function App() {
         onOpenResume={() => setIsResumeOpen(true)}
       />
 
+      {/* Studio Project & Media Manager */}
+      <ProjectManagerModal
+        isOpen={isManagerOpen}
+        onClose={() => setIsManagerOpen(false)}
+        projects={projects}
+        onSaveProjects={setProjects}
+        onResetDefaults={() => setProjects(defaultProjects)}
+      />
+
       {/* Main Content */}
       <main>
         <SpatialHero
@@ -112,6 +128,7 @@ export function App() {
           projects={projects}
           selectedProject={selectedProject}
           onSelectProject={setSelectedProject}
+          onOpenManager={() => setIsManagerOpen(true)}
         />
 
         <ExperienceEducation
@@ -144,6 +161,7 @@ export function App() {
         githubUrl={profile.githubUrl}
         linkedinUrl={profile.linkedinUrl}
         email={profile.email}
+        onOpenManager={() => setIsManagerOpen(true)}
       />
     </div>
   );

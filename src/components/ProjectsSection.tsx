@@ -7,6 +7,7 @@ import {
   Cpu,
   ExternalLink,
   Layers,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ interface ProjectsSectionProps {
   projects: Project[];
   selectedProject: Project | null;
   onSelectProject: (p: Project | null) => void;
+  onOpenManager?: () => void;
 }
 
 const CATEGORY_TABS: { id: ProjectCategory; label: string }[] = [
@@ -80,6 +82,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   projects,
   selectedProject,
   onSelectProject,
+  onOpenManager,
 }) => {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('all');
   const prefersReducedMotion = useReducedMotion();
@@ -133,51 +136,65 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </p>
           </div>
 
-          {/* Animated Category Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter projects by engineering domain"
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-[#0B1220]/90 p-1.5 backdrop-blur-xl shadow-sm"
-          >
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = activeCategory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveCategory(tab.id)}
-                  className={`relative rounded-xl px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm cursor-pointer ${
-                    isActive
-                      ? 'text-white dark:text-slate-950'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="projects-category-pill"
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 380, damping: 30 }
-                      }
-                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-300 dark:to-sky-400 shadow-[0_6px_18px_rgba(8,145,178,0.28)]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    <span>{tab.label}</span>
-                    <span
-                      className={`font-mono text-[10px] ${
-                        isActive ? 'text-white/85 dark:text-slate-900/80' : 'text-slate-400 dark:text-slate-500'
-                      }`}
-                    >
-                      {categoryCounts[tab.id]}
+          {/* Animated Category Filter Tabs + Manage Projects */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter projects by engineering domain"
+              className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-[#0B1220]/90 p-1.5 backdrop-blur-xl shadow-sm"
+            >
+              {CATEGORY_TABS.map((tab) => {
+                const isActive = activeCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(tab.id)}
+                    className={`relative rounded-xl px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm cursor-pointer ${
+                      isActive
+                        ? 'text-white dark:text-slate-950'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="projects-category-pill"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 380, damping: 30 }
+                        }
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-300 dark:to-sky-400 shadow-[0_6px_18px_rgba(8,145,178,0.28)]"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      <span>{tab.label}</span>
+                      <span
+                        className={`font-mono text-[10px] ${
+                          isActive ? 'text-white/85 dark:text-slate-900/80' : 'text-slate-400 dark:text-slate-500'
+                        }`}
+                      >
+                        {categoryCounts[tab.id]}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
+
+            {onOpenManager && (
+              <button
+                type="button"
+                onClick={onOpenManager}
+                title="Add projects or update project pictures"
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0B1220]/90 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-cyan-500/50 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors cursor-pointer shadow-sm"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                <span>Manage Projects</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -260,6 +277,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <ProjectVisual
                       type={project.visualType}
                       accentColor={project.accentColor}
+                      imageUrl={project.imageUrl}
+                      title={project.title}
                       compact={!(isAll && project.bentoSpan === 'tall')}
                     />
 
@@ -446,6 +465,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
             <ProjectVisual
               type={project.visualType}
               accentColor={project.accentColor}
+              imageUrl={project.imageUrl}
+              title={project.title}
               compact={false}
             />
 

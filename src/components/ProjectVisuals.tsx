@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Project, ProjectVisualType } from '../types';
 
 interface ProjectVisualProps {
   type: ProjectVisualType;
   accentColor: Project['accentColor'];
+  imageUrl?: string;
+  title?: string;
   compact?: boolean;
 }
 
@@ -70,10 +72,19 @@ const ACCENT_TOKENS: Record<
 export const ProjectVisual: React.FC<ProjectVisualProps> = ({
   type,
   accentColor,
+  imageUrl,
+  title,
   compact = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const [imgError, setImgError] = useState(false);
   const token = ACCENT_TOKENS[accentColor];
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
+  const showCustomImage = Boolean(imageUrl && imageUrl.trim() && !imgError);
 
   return (
     <div
@@ -81,38 +92,67 @@ export const ProjectVisual: React.FC<ProjectVisualProps> = ({
         compact ? 'h-52 sm:h-56' : 'h-64 sm:h-80'
       }`}
     >
-      {/* Subtle HUD Grid & Radial Glow */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-45"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(circle at 50% 35%, ${token.glow}, transparent 68%)`,
-        }}
-      />
-
-      {/* Top Corner HUD Frame */}
-      <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-400">
-        <span className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ backgroundColor: token.stroke }}
+      {showCustomImage ? (
+        <>
+          <img
+            src={imageUrl}
+            alt={title || `${type} project preview`}
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          SYS://{type.toUpperCase()}
-        </span>
-        <span className="text-slate-500">TELEMETRY_HUD</span>
-      </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060911]/85 via-transparent to-[#060911]/55"
+          />
+          <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#060911]/75 px-2.5 py-0.5 backdrop-blur-md border border-white/10">
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: token.stroke }}
+              />
+              SYS://{type.toUpperCase()}
+            </span>
+            <span className="rounded-full bg-[#060911]/75 px-2 py-0.5 text-slate-300 backdrop-blur-md border border-white/10">
+              PREVIEW
+            </span>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Subtle HUD Grid & Radial Glow */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-45"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)',
+              backgroundSize: '20px 20px',
+            }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `radial-gradient(circle at 50% 35%, ${token.glow}, transparent 68%)`,
+            }}
+          />
 
-      {/* Visual Body */}
-      <div className="relative z-[1] h-full w-full pt-7">
-        {renderVisual(type, token, Boolean(prefersReducedMotion), compact)}
-      </div>
+          {/* Top Corner HUD Frame */}
+          <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: token.stroke }}
+              />
+              SYS://{type.toUpperCase()}
+            </span>
+            <span className="text-slate-500">TELEMETRY_HUD</span>
+          </div>
+
+          {/* Visual Body */}
+          <div className="relative z-[1] h-full w-full pt-7">
+            {renderVisual(type, token, Boolean(prefersReducedMotion), compact)}
+          </div>
+        </>
+      )}
     </div>
   );
 };

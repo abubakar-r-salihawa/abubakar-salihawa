@@ -22,12 +22,14 @@ export interface LegalFooterProps {
   githubUrl: string;
   linkedinUrl: string;
   email: string;
+  onOpenManager?: () => void;
 }
 
 export function LegalFooter({
   githubUrl,
   linkedinUrl,
   email,
+  onOpenManager,
 }: LegalFooterProps) {
   const shouldReduceMotion = useReducedMotion();
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -96,6 +98,16 @@ export function LegalFooter({
             </a>
 
             <span className="h-5 w-px bg-slate-200 dark:bg-slate-800 hidden sm:inline-block" />
+
+            {onOpenManager && (
+              <button
+                type="button"
+                onClick={onOpenManager}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-cyan-800 dark:hover:text-cyan-200 transition-colors cursor-pointer"
+              >
+                <span>Studio CMS</span>
+              </button>
+            )}
 
             <button
               type="button"
