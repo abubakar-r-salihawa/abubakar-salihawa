@@ -105,7 +105,8 @@ export function ProjectManagerModal({
   const [longDescription, setLongDescription] = useState('');
   const [technologies, setTechnologies] = useState('');
   const [metricsText, setMetricsText] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [gallery, setGallery] = useState<string[]>([]);
+  const [urlDraft, setUrlDraft] = useState('');
   const [visualType, setVisualType] = useState<ProjectVisualType>('ecocycle');
   const [accentColor, setAccentColor] = useState<Project['accentColor']>('cyan');
   const [bentoSpan, setBentoSpan] = useState<'wide' | 'tall' | 'standard'>('standard');
@@ -142,7 +143,14 @@ export function ProjectManagerModal({
       setMetricsText(
         (proj.metrics || []).map((m) => `${m.label}: ${m.value}`).join('\n')
       );
-      setImageUrl(proj.imageUrl || '');
+      const existingImgs = Array.from(
+        new Set([
+          ...(proj.imageUrl ? [proj.imageUrl] : []),
+          ...(proj.gallery || []),
+        ])
+      );
+      setGallery(existingImgs);
+      setUrlDraft('');
       setVisualType(proj.visualType);
       setAccentColor(proj.accentColor);
       setBentoSpan(proj.bentoSpan || 'standard');
@@ -161,7 +169,8 @@ export function ProjectManagerModal({
       setLongDescription('');
       setTechnologies('Python, React, TypeScript');
       setMetricsText('Status: Production\nStack: Modern');
-      setImageUrl('');
+      setGallery([]);
+      setUrlDraft('');
       setVisualType('ecocycle');
       setAccentColor('cyan');
       setBentoSpan('standard');
@@ -188,19 +197,38 @@ export function ProjectManagerModal({
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
     setUploadError(null);
     try {
-      const dataUrl = await compressImageFile(file);
-      setImageUrl(dataUrl);
+      const dataUrls = await Promise.all(files.map((f) => compressImageFile(f)));
+      setGallery((prev) => Array.from(new Set([...prev, ...dataUrls])));
     } catch (err) {
       setUploadError(
-        err instanceof Error ? err.message : 'Could not process image file.'
+        err instanceof Error ? err.message : 'Could not process one or more image files.'
       );
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleAddUrl = () => {
+    const trimmed = urlDraft.trim();
+    if (!trimmed) return;
+    setGallery((prev) => Array.from(new Set([...prev, trimmed])));
+    setUrlDraft('');
+  };
+
+  const handleSetCover = (idx: number) => {
+    setGallery((prev) => {
+      if (idx <= 0 || idx >= prev.length) return prev;
+      const picked = prev[idx];
+      return [picked, ...prev.filter((_, i) => i !== idx)];
+    });
+  };
+
+  const handleRemoveImage = (idx: number) => {
+    setGallery((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleSaveForm = (e: React.FormEvent) => {
@@ -241,7 +269,8 @@ export function ProjectManagerModal({
       metrics: parsedMetrics.length > 0 ? parsedMetrics : undefined,
       technologies: techList.length > 0 ? techList : ['Engineering'],
       visualType,
-      imageUrl: imageUrl.trim() || undefined,
+      imageUrl: gallery[0] || undefined,
+      gallery: gallery.length > 0 ? gallery : undefined,
       accentColor,
       bentoSpan,
       demoUrl: demoUrl.trim() || undefined,
@@ -392,17 +421,23 @@ export function ProjectManagerModal({
                     </button>
                   </div>
 
-                  {/* Custom Image Upload / URL */}
+                  {/* Multi-Image Upload / Gallery Manager */}
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                        Project Picture (Optional)
-                      </span>
+                      <div>
+                        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                          Project Pictures ({gallery.length})
+                        </span>
+                        <p className="text-[11px] text-slate-500">
+                          Select one or multiple photos at once; first image is the Bento card cover.
+                        </p>
+                      </div>
                       <div className="flex items-center gap-2">
                         <input
                           ref={fileInputRef}
                           type="file"
                           accept="image/*"
+                          multiple
                           onChange={handleFileUpload}
                           className="hidden"
                         />
@@ -412,27 +447,42 @@ export function ProjectManagerModal({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-xs font-medium text-cyan-800 dark:text-cyan-200 cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
-                          <span>Upload Image</span>
+                          <span>Upload Picture(s)</span>
                         </button>
-                        {imageUrl && (
+                        {gallery.length > 0 && (
                           <button
                             type="button"
-                            onClick={() => setImageUrl('')}
+                            onClick={() => setGallery([])}
                             className="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer"
                           >
-                            Use HUD Instead
+                            Clear All
                           </button>
                         )}
                       </div>
                     </div>
 
-                    <input
-                      type="text"
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="Paste image URL (https://... or /my-image.png) or click Upload Image above"
-                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-cyan-500/50 focus:outline-none"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={urlDraft}
+                        onChange={(e) => setUrlDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddUrl();
+                          }
+                        }}
+                        placeholder="Or paste an image URL (https://... or /projects/pic.jpg) and click Add"
+                        className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-cyan-500/50 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddUrl}
+                        className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 cursor-pointer"
+                      >
+                        Add URL
+                      </button>
+                    </div>
 
                     {uploadError && (
                       <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -440,13 +490,43 @@ export function ProjectManagerModal({
                       </p>
                     )}
 
-                    {imageUrl && (
-                      <div className="h-36 w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900">
-                        <img
-                          src={imageUrl}
-                          alt="Project preview"
-                          className="h-full w-full object-cover"
-                        />
+                    {gallery.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                        {gallery.map((img, idx) => (
+                          <div
+                            key={`${img.slice(0, 40)}-${idx}`}
+                            className="group relative h-28 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900"
+                          >
+                            <img
+                              src={img}
+                              alt={`Project upload ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-1">
+                              {idx === 0 ? (
+                                <span className="rounded-md bg-cyan-500/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-slate-950">
+                                  COVER
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetCover(idx)}
+                                  className="rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[9px] text-white hover:bg-cyan-500 hover:text-slate-950 cursor-pointer"
+                                >
+                                  Set Cover
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveImage(idx)}
+                                aria-label={`Remove image ${idx + 1}`}
+                                className="rounded-md bg-black/75 p-1 text-slate-200 hover:text-rose-400 cursor-pointer"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>

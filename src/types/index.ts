@@ -36,6 +36,7 @@ export interface Project {
   technologies: string[];
   visualType: ProjectVisualType;
   imageUrl?: string;
+  gallery?: string[];
   accentColor: 'cyan' | 'indigo' | 'emerald' | 'amber' | 'violet';
   demoUrl?: string;
   githubUrl?: string;

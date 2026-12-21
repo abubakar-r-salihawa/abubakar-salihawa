@@ -278,6 +278,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       type={project.visualType}
                       accentColor={project.accentColor}
                       imageUrl={project.imageUrl}
+                      gallery={project.gallery}
                       title={project.title}
                       compact={!(isAll && project.bentoSpan === 'tall')}
                     />
@@ -466,6 +467,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
               type={project.visualType}
               accentColor={project.accentColor}
               imageUrl={project.imageUrl}
+              gallery={project.gallery}
               title={project.title}
               compact={false}
             />

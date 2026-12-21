@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Project, ProjectVisualType } from '../types';
 
 interface ProjectVisualProps {
   type: ProjectVisualType;
   accentColor: Project['accentColor'];
   imageUrl?: string;
+  gallery?: string[];
   title?: string;
   compact?: boolean;
 }
@@ -73,85 +75,158 @@ export const ProjectVisual: React.FC<ProjectVisualProps> = ({
   type,
   accentColor,
   imageUrl,
+  gallery,
   title,
   compact = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [imgError, setImgError] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const token = ACCENT_TOKENS[accentColor];
 
-  useEffect(() => {
-    setImgError(false);
-  }, [imageUrl]);
+  const allImages = useMemo(() => {
+    const raw = [
+      ...(imageUrl && imageUrl.trim() ? [imageUrl.trim()] : []),
+      ...(gallery || []).map((u) => u.trim()).filter(Boolean),
+    ];
+    return Array.from(new Set(raw)).filter((u) => !failedUrls[u]);
+  }, [imageUrl, gallery, failedUrls]);
 
-  const showCustomImage = Boolean(imageUrl && imageUrl.trim() && !imgError);
+  useEffect(() => {
+    setActiveSlide(0);
+  }, [imageUrl, gallery]);
+
+  const safeIndex = allImages.length > 0 ? Math.min(activeSlide, allImages.length - 1) : 0;
+  const currentImg = allImages[safeIndex];
+  const showCustomImage = Boolean(currentImg);
 
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-[#070D19] shadow-inner select-none ${
-        compact ? 'h-52 sm:h-56' : 'h-64 sm:h-80'
-      }`}
-    >
-      {showCustomImage ? (
-        <>
-          <img
-            src={imageUrl}
-            alt={title || `${type} project preview`}
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060911]/85 via-transparent to-[#060911]/55"
-          />
-          <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-200">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#060911]/75 px-2.5 py-0.5 backdrop-blur-md border border-white/10">
-              <span
-                className="inline-block h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: token.stroke }}
-              />
-              SYS://{type.toUpperCase()}
-            </span>
-            <span className="rounded-full bg-[#060911]/75 px-2 py-0.5 text-slate-300 backdrop-blur-md border border-white/10">
-              PREVIEW
-            </span>
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Subtle HUD Grid & Radial Glow */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-45"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)',
-              backgroundSize: '20px 20px',
-            }}
-          />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: `radial-gradient(circle at 50% 35%, ${token.glow}, transparent 68%)`,
-            }}
-          />
+    <div className="space-y-2.5">
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-[#070D19] shadow-inner select-none ${
+          compact ? 'h-52 sm:h-56' : 'h-64 sm:h-80'
+        }`}
+      >
+        {showCustomImage ? (
+          <>
+            <img
+              src={currentImg}
+              alt={`${title || type} preview ${safeIndex + 1}`}
+              onError={() =>
+                setFailedUrls((prev) => ({ ...prev, [currentImg]: true }))
+              }
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060911]/85 via-transparent to-[#060911]/55"
+            />
+            <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#060911]/75 px-2.5 py-0.5 backdrop-blur-md border border-white/10">
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: token.stroke }}
+                />
+                SYS://{type.toUpperCase()}
+              </span>
+              <span className="rounded-full bg-[#060911]/75 px-2 py-0.5 text-slate-300 backdrop-blur-md border border-white/10">
+                {allImages.length > 1
+                  ? `${safeIndex + 1} / ${allImages.length}`
+                  : 'PREVIEW'}
+              </span>
+            </div>
 
-          {/* Top Corner HUD Frame */}
-          <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span
-                className="inline-block h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: token.stroke }}
-              />
-              SYS://{type.toUpperCase()}
-            </span>
-            <span className="text-slate-500">TELEMETRY_HUD</span>
-          </div>
+            {/* Carousel Arrows in Full Case Study Modal */}
+            {!compact && allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveSlide((prev) =>
+                      (prev - 1 + allImages.length) % allImages.length
+                    );
+                  }}
+                  aria-label="Previous project image"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#060911]/75 border border-white/15 text-white hover:border-cyan-400/60 hover:text-cyan-300 backdrop-blur-md cursor-pointer transition-colors"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveSlide((prev) => (prev + 1) % allImages.length);
+                  }}
+                  aria-label="Next project image"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#060911]/75 border border-white/15 text-white hover:border-cyan-400/60 hover:text-cyan-300 backdrop-blur-md cursor-pointer transition-colors"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Subtle HUD Grid & Radial Glow */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-45"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `radial-gradient(circle at 50% 35%, ${token.glow}, transparent 68%)`,
+              }}
+            />
 
-          {/* Visual Body */}
-          <div className="relative z-[1] h-full w-full pt-7">
-            {renderVisual(type, token, Boolean(prefersReducedMotion), compact)}
-          </div>
-        </>
+            {/* Top Corner HUD Frame */}
+            <div className="pointer-events-none absolute inset-x-3 top-2.5 z-10 flex items-center justify-between font-mono text-[10px] tracking-wider text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: token.stroke }}
+                />
+                SYS://{type.toUpperCase()}
+              </span>
+              <span className="text-slate-500">TELEMETRY_HUD</span>
+            </div>
+
+            {/* Visual Body */}
+            <div className="relative z-[1] h-full w-full pt-7">
+              {renderVisual(type, token, Boolean(prefersReducedMotion), compact)}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Thumbnail Strip when viewing multiple images in Case Study Modal */}
+      {!compact && allImages.length > 1 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {allImages.map((img, idx) => (
+            <button
+              key={`${img}-${idx}`}
+              type="button"
+              onClick={() => setActiveSlide(idx)}
+              aria-label={`View image ${idx + 1}`}
+              className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                idx === safeIndex
+                  ? 'border-cyan-400 ring-2 ring-cyan-400/30'
+                  : 'border-slate-300 dark:border-slate-800 opacity-70 hover:opacity-100'
+              }`}
+            >
+              <img
+                src={img}
+                alt={`${title || type} thumbnail ${idx + 1}`}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );
