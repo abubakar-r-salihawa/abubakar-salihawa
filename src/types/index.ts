@@ -1,15 +1,46 @@
+export type ThemeMode = 'light' | 'dark';
+
+export type ProjectCategory = 'all' | 'ai' | 'data' | 'software' | 'marine';
+
+export type ProjectVisualType =
+  | 'ai-guardian'
+  | 'ecocycle'
+  | 'quantum'
+  | 'fraud-ml'
+  | 'finsuite'
+  | 'zarahs'
+  | 'sounding'
+  | 'delta-hmi'
+  | 'otto-robot'
+  | 'robotic-arm'
+  | 'case-studies'
+  | 'eda-retail'
+  | 'smart-iot'
+  | 'mediasniffer'
+  | 'elastic-strings';
+
+export interface ProjectMetric {
+  label: string;
+  value: string;
+}
+
 export interface Project {
   id: string;
   title: string;
-  category: 'marine' | 'ai' | 'software' | 'data';
+  subtitle?: string;
+  category: Exclude<ProjectCategory, 'all'>;
   description: string;
   longDescription: string;
+  highlights?: string[];
+  metrics?: ProjectMetric[];
   technologies: string[];
-  image: string;
+  visualType: ProjectVisualType;
+  accentColor: 'cyan' | 'indigo' | 'emerald' | 'amber' | 'violet';
   demoUrl?: string;
   githubUrl?: string;
   featured: boolean;
-  status: 'completed' | 'in-progress' | 'planned';
+  bentoSpan?: 'wide' | 'tall' | 'standard';
+  status: 'live' | 'completed' | 'research' | 'prototype';
   date: string;
 }
 
@@ -40,42 +71,23 @@ export interface Certification {
   id: string;
   name: string;
   issuer: string;
+  issuerGroup: 'Maritime & IMO' | 'IBM' | 'Microsoft & LinkedIn' | 'Google & HP' | 'Engineering & AI';
   date: string;
   credentialId?: string;
   credentialUrl?: string;
-  image?: string;
 }
 
 export interface BlogPost {
   id: string;
   title: string;
   excerpt: string;
-  content: string;
+  sections: {
+    heading: string;
+    body: string;
+    codeSnippet?: string;
+  }[];
   category: string;
   date: string;
   readTime: number;
-  image: string;
-}
-
-export interface SocialLink {
-  platform: string;
-  url: string;
-  icon: string;
-}
-
-export interface ContactFormData {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
-
-export interface CollaborationFormData {
-  name: string;
-  email: string;
-  organization: string;
-  projectType: string;
-  budget: string;
-  timeline: string;
-  description: string;
+  accentColor: 'cyan' | 'indigo' | 'emerald';
 }
