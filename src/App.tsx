@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import {
   blogPosts,
@@ -15,15 +15,42 @@ import { Project, ThemeMode } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { Navbar } from './components/Navbar';
 import { SpatialHero } from './components/SpatialHero';
-import { CommandPalette } from './components/CommandPalette';
 import { ExpertiseAndStats } from './components/ExpertiseAndStats';
-import { ProjectsSection } from './components/ProjectsSection';
-import { ProjectManagerModal } from './components/ProjectManagerModal';
-import { ExperienceEducation } from './components/ExperienceEducation';
-import { CredentialVault } from './components/CredentialVault';
-import { InsightsSection } from './components/InsightsSection';
-import { ContactAndResume } from './components/ContactAndResume';
-import { LegalFooter } from './components/LegalFooter';
+
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+const ProjectsSection = lazy(() =>
+  import('./components/ProjectsSection').then((m) => ({ default: m.ProjectsSection }))
+);
+const ProjectManagerModal = lazy(() =>
+  import('./components/ProjectManagerModal').then((m) => ({
+    default: m.ProjectManagerModal,
+  }))
+);
+const ExperienceEducation = lazy(() =>
+  import('./components/ExperienceEducation').then((m) => ({
+    default: m.ExperienceEducation,
+  }))
+);
+const CredentialVault = lazy(() =>
+  import('./components/CredentialVault').then((m) => ({
+    default: m.CredentialVault,
+  }))
+);
+const InsightsSection = lazy(() =>
+  import('./components/InsightsSection').then((m) => ({
+    default: m.InsightsSection,
+  }))
+);
+const ContactAndResume = lazy(() =>
+  import('./components/ContactAndResume').then((m) => ({
+    default: m.ContactAndResume,
+  }))
+);
+const LegalFooter = lazy(() =>
+  import('./components/LegalFooter').then((m) => ({ default: m.LegalFooter }))
+);
 
 export function App() {
   const shouldReduceMotion = useReducedMotion();
@@ -93,23 +120,27 @@ export function App() {
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
-      {/* Command Palette (Cmd+K / Ctrl+K) */}
-      <CommandPalette
-        isOpen={isPaletteOpen}
-        onClose={() => setIsPaletteOpen(false)}
-        projects={projects}
-        onSelectProject={(project) => setSelectedProject(project)}
-        onOpenResume={() => setIsResumeOpen(true)}
-      />
-
-      {/* Studio Project & Media Manager */}
-      <ProjectManagerModal
-        isOpen={isManagerOpen}
-        onClose={() => setIsManagerOpen(false)}
-        projects={projects}
-        onSaveProjects={setProjects}
-        onResetDefaults={() => setProjects(defaultProjects)}
-      />
+      {/* Lazy-Loaded Modals */}
+      <Suspense fallback={null}>
+        {isPaletteOpen && (
+          <CommandPalette
+            isOpen={isPaletteOpen}
+            onClose={() => setIsPaletteOpen(false)}
+            projects={projects}
+            onSelectProject={(project) => setSelectedProject(project)}
+            onOpenResume={() => setIsResumeOpen(true)}
+          />
+        )}
+        {isManagerOpen && (
+          <ProjectManagerModal
+            isOpen={isManagerOpen}
+            onClose={() => setIsManagerOpen(false)}
+            projects={projects}
+            onSaveProjects={setProjects}
+            onResetDefaults={() => setProjects(defaultProjects)}
+          />
+        )}
+      </Suspense>
 
       {/* Main Content */}
       <main>
@@ -124,45 +155,49 @@ export function App() {
           skills={skills}
         />
 
-        <ProjectsSection
-          projects={projects}
-          selectedProject={selectedProject}
-          onSelectProject={setSelectedProject}
-          onOpenManager={() => setIsManagerOpen(true)}
-        />
+        <Suspense fallback={<div className="py-24" />}>
+          <ProjectsSection
+            projects={projects}
+            selectedProject={selectedProject}
+            onSelectProject={setSelectedProject}
+            onOpenManager={() => setIsManagerOpen(true)}
+          />
 
-        <ExperienceEducation
-          experiences={experiences}
-          education={education}
-        />
+          <ExperienceEducation
+            experiences={experiences}
+            education={education}
+          />
 
-        <CredentialVault certifications={certifications} />
+          <CredentialVault certifications={certifications} />
 
-        <InsightsSection posts={blogPosts} />
+          <InsightsSection posts={blogPosts} />
 
-        <ContactAndResume
-          email={profile.email}
-          phones={profile.phones}
-          whatsappUrl={profile.whatsappUrl}
-          githubUrl={profile.githubUrl}
-          linkedinUrl={profile.linkedinUrl}
-          isResumeOpen={isResumeOpen}
-          onOpenResume={() => setIsResumeOpen(true)}
-          onCloseResume={() => setIsResumeOpen(false)}
-          experiences={experiences}
-          education={education}
-          certifications={certifications}
-          skills={skills}
-          projects={projects}
-        />
+          <ContactAndResume
+            email={profile.email}
+            phones={profile.phones}
+            whatsappUrl={profile.whatsappUrl}
+            githubUrl={profile.githubUrl}
+            linkedinUrl={profile.linkedinUrl}
+            isResumeOpen={isResumeOpen}
+            onOpenResume={() => setIsResumeOpen(true)}
+            onCloseResume={() => setIsResumeOpen(false)}
+            experiences={experiences}
+            education={education}
+            certifications={certifications}
+            skills={skills}
+            projects={projects}
+          />
+        </Suspense>
       </main>
 
-      <LegalFooter
-        githubUrl={profile.githubUrl}
-        linkedinUrl={profile.linkedinUrl}
-        email={profile.email}
-        onOpenManager={() => setIsManagerOpen(true)}
-      />
+      <Suspense fallback={null}>
+        <LegalFooter
+          githubUrl={profile.githubUrl}
+          linkedinUrl={profile.linkedinUrl}
+          email={profile.email}
+          onOpenManager={() => setIsManagerOpen(true)}
+        />
+      </Suspense>
     </div>
   );
 }
