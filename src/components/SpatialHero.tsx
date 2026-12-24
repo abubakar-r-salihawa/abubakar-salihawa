@@ -2,9 +2,41 @@ import React, { Component, Suspense, lazy } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Command, Cpu, Radio } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
-import { StaticWaveFallback } from './OceanicNeuralCanvas';
 
 const OceanicNeuralCanvas = lazy(() => import('./OceanicNeuralCanvas'));
+
+function StaticWaveFallback() {
+  return (
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <svg
+        viewBox="0 0 600 480"
+        className="w-full h-full opacity-75"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="fallback-wave-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#6366F1" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#22D3EE" stopOpacity="0.15" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: 14 }).map((_, i) => {
+          const y = 70 + i * 26;
+          return (
+            <path
+              key={i}
+              d={`M 30 ${y} Q 180 ${y - 28}, 300 ${y} T 570 ${y}`}
+              fill="none"
+              stroke="url(#fallback-wave-grad)"
+              strokeWidth={i % 3 === 0 ? '1.4' : '0.8'}
+              opacity={0.25 + (i % 5) * 0.12}
+            />
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
 
 export interface SpatialHeroProps {
   onOpenPalette: () => void;
