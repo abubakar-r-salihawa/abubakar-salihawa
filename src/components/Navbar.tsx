@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Command, FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { ThemeMode } from '../types';
 import { MagneticButton } from './MagneticButton';
+import { SalneraLogo } from './SalneraLogo';
 
 export interface NavbarProps {
   onOpenPalette: () => void;
@@ -19,39 +20,6 @@ const NAV_LINKS = [
   { label: 'Insights', href: '#insights' },
   { label: 'Contact', href: '#contact' },
 ];
-
-function SalneraMonogram({ className = 'w-7 h-7' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="salnera-mono-grad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#22D3EE" />
-          <stop offset="100%" stopColor="#6366F1" />
-        </linearGradient>
-      </defs>
-      <polygon
-        points="18,2 32,10 32,26 18,34 4,26 4,10"
-        stroke="url(#salnera-mono-grad)"
-        strokeWidth="1.5"
-        fill="rgba(11, 15, 23, 0.85)"
-      />
-      <path
-        d="M12 13.5L18 10L24 13.5L18 17L12 20.5L18 24L24 20.5"
-        stroke="#22D3EE"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="18" cy="17" r="1.75" fill="#F1F5F9" />
-    </svg>
-  );
-}
 
 export function Navbar({ onOpenPalette, onOpenResume, theme, onToggleTheme }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
@@ -99,18 +67,10 @@ export function Navbar({ onOpenPalette, onOpenResume, theme, onToggleTheme }: Na
           {/* Brand */}
           <a
             href="#"
-            className="flex items-center gap-2.5 group focus-visible:rounded-lg"
+            className="flex items-center group focus-visible:rounded-lg"
             aria-label="SALNERA Home"
           >
-            <SalneraMonogram className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-base sm:text-lg font-bold tracking-[0.14em] text-slate-900 dark:text-slate-100">
-                SALNERA
-              </span>
-              <span className="font-mono text-[9px] tracking-[0.22em] text-cyan-700 dark:text-cyan-400/85 uppercase">
-                Spatial Lab
-              </span>
-            </div>
+            <SalneraLogo />
           </a>
 
           {/* Desktop Links */}
@@ -195,12 +155,7 @@ export function Navbar({ onOpenPalette, onOpenResume, theme, onToggleTheme }: Na
             className="pointer-events-auto fixed inset-0 z-50 lg:hidden bg-[#F5F8FC]/95 dark:bg-[#070B14]/95 backdrop-blur-xl flex flex-col"
           >
             <div className="flex items-center justify-between px-6 h-20 border-b border-slate-200 dark:border-slate-800/70">
-              <div className="flex items-center gap-2.5">
-                <SalneraMonogram className="w-7 h-7" />
-                <span className="font-display text-lg font-bold tracking-[0.14em] text-slate-900 dark:text-slate-100">
-                  SALNERA
-                </span>
-              </div>
+              <SalneraLogo compact showSubtext={false} />
               <div className="flex items-center gap-2">
                 <button
                   type="button"

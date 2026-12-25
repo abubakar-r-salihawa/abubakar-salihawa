@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Mail, Shield, X } from 'lucide-react';
+import { SalneraMark } from './SalneraLogo';
 
 function GitHubIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -54,6 +55,7 @@ export function LegalFooter({
           {/* Brand & Tagline */}
           <div className="space-y-2">
             <div className="flex items-center gap-3">
+              <SalneraMark className="w-7 h-7 shrink-0" />
               <span className="font-display text-lg font-bold tracking-[0.16em] text-slate-900 dark:text-slate-100">
                 SALNERA
               </span>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Certification, Education, Experience, Project } from '../types';
 import { MagneticButton } from './MagneticButton';
+import { SalneraMark } from './SalneraLogo';
 
 export interface ContactAndResumeProps {
   email: string;
@@ -560,6 +561,12 @@ export function ContactAndResume({
                         className="w-16 h-20 rounded-xl object-cover object-top border border-slate-200 dark:border-slate-700 shadow-sm shrink-0"
                       />
                       <div>
+                        <div className="inline-flex items-center gap-2 mb-1">
+                          <SalneraMark className="w-4 h-4 shrink-0" />
+                          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-300 print:text-slate-700">
+                            SALNERA · Spatial Lab
+                          </span>
+                        </div>
                         <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 print:text-slate-950">
                           Abubakar Rabiu Salihawa
                         </h1>
