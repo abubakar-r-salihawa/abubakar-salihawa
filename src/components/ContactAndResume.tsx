@@ -564,7 +564,7 @@ export function ContactAndResume({
                         <div className="inline-flex items-center gap-2 mb-1">
                           <SalneraMark className="w-4 h-4 shrink-0" />
                           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-300 print:text-slate-700">
-                            SALNERA · Spatial Lab
+                            SALNERA · AI &amp; Systems
                           </span>
                         </div>
                         <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 print:text-slate-950">

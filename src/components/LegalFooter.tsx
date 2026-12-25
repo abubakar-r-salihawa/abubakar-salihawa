@@ -60,7 +60,7 @@ export function LegalFooter({
                 SALNERA
               </span>
               <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-600/20 dark:border-cyan-400/20 font-mono text-[10px] uppercase tracking-widest text-cyan-800 dark:text-cyan-300">
-                Spatial Lab
+                AI &amp; Systems
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
