@@ -56,18 +56,18 @@ export function LegalFooter({
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <SalneraMark className="w-7 h-7 shrink-0" />
-              <span className="font-display text-lg font-bold tracking-[0.16em] text-slate-900 dark:text-slate-100">
-                SALNERA
+              <span className="font-display text-lg font-bold tracking-[0.06em] text-slate-900 dark:text-slate-100">
+                Abubakar Salihawa
               </span>
               <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-600/20 dark:border-cyan-400/20 font-mono text-[10px] uppercase tracking-widest text-cyan-800 dark:text-cyan-300">
-                AI &amp; Systems
+                Portfolio
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Engineering intelligent systems from ocean telemetry to AI.
             </p>
             <p className="font-mono text-[11px] text-slate-500">
-              © {new Date().getFullYear()} SALNERA · Abubakar Rabiu Salihawa. All rights reserved.
+              © {new Date().getFullYear()} Abubakar Rabiu Salihawa · Founder of SALNERA. All rights reserved.
             </p>
           </div>
 
@@ -77,7 +77,7 @@ export function LegalFooter({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="SALNERA GitHub"
+              aria-label="Abubakar Salihawa GitHub"
               className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:border-cyan-500/40 transition-colors"
             >
               <GitHubIcon className="w-4 h-4" />
@@ -86,14 +86,14 @@ export function LegalFooter({
               href={linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="SALNERA LinkedIn"
+              aria-label="Abubakar Salihawa LinkedIn"
               className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:border-indigo-500/40 transition-colors"
             >
               <LinkedInIcon className="w-4 h-4" />
             </a>
             <a
               href={`mailto:${email}`}
-              aria-label="Email SALNERA"
+              aria-label="Email Abubakar Salihawa"
               className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/40 transition-colors"
             >
               <Mail className="w-4 h-4" />

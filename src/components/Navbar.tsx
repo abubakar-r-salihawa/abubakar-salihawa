@@ -68,7 +68,7 @@ export function Navbar({ onOpenPalette, onOpenResume, theme, onToggleTheme }: Na
           <a
             href="#"
             className="flex items-center group focus-visible:rounded-lg"
-            aria-label="SALNERA Home"
+            aria-label="Abubakar Salihawa Home"
           >
             <SalneraLogo />
           </a>

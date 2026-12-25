@@ -45,7 +45,7 @@ export interface SkillsData {
 
 export const profile: Profile = {
   name: 'Abubakar Rabiu Salihawa',
-  brand: 'SALNERA',
+  brand: 'ABUBAKAR SALIHAWA',
   tagline: 'Marine Engineer · Data Scientist · AI Builder',
   headline: 'Engineering intelligent systems from ocean telemetry to AI.',
   subheadline:

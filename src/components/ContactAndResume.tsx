@@ -120,7 +120,7 @@ export function ContactAndResume({
 
   const buildFormattedBrief = () => {
     return [
-      `SALNERA Inquiry — ${inquiryType}`,
+      `Portfolio Inquiry — ${inquiryType}`,
       `From: ${name.trim()} (${senderEmail.trim()})`,
       `Timeline / Budget: ${timeline.trim() || 'Flexible / To discuss'}`,
       ``,
@@ -131,7 +131,7 @@ export function ContactAndResume({
 
   const handleSendEmail = () => {
     if (!validateForm()) return;
-    const subject = encodeURIComponent(`[SALNERA] ${inquiryType} — ${name.trim()}`);
+    const subject = encodeURIComponent(`[Abubakar Salihawa] ${inquiryType} — ${name.trim()}`);
     const body = encodeURIComponent(buildFormattedBrief());
     window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
   };
@@ -526,7 +526,7 @@ export function ContactAndResume({
                 <div className="flex items-center gap-2.5">
                   <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   <span className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100">
-                    SALNERA · Curriculum Vitae
+                    Abubakar Rabiu Salihawa · Curriculum Vitae
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -564,7 +564,7 @@ export function ContactAndResume({
                         <div className="inline-flex items-center gap-2 mb-1">
                           <SalneraMark className="w-4 h-4 shrink-0" />
                           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-300 print:text-slate-700">
-                            SALNERA · AI &amp; Systems
+                            Abubakar Rabiu Salihawa · Portfolio
                           </span>
                         </div>
                         <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 print:text-slate-950">
